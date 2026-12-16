@@ -1,0 +1,33 @@
+{
+  "name": "base-wework-mcp",
+  "version": "0.1.0",
+  "description": "MCP server cho Base Wework: đăng nhập bằng tài khoản Base của từng người, CRUD task",
+  "type": "module",
+  "bin": {
+    "base-wework-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "login": "node dist/cli.js login",
+    "logout": "node dist/cli.js logout",
+    "whoami": "node dist/cli.js whoami",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "format": "prettier --write src test README.md"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.65.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
