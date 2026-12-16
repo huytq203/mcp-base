@@ -5,7 +5,7 @@ import { loginWithBrowser } from './login.js'
 import { clearSession, loadSession } from './session.js'
 import { registerTools } from './tools.js'
 
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 
 async function cli(command: string): Promise<void> {
   if (command === 'login') {
