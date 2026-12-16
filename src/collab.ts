@@ -1,3 +1,4 @@
+import { loadAttachments } from './attachments.js'
 import { basePost, NotLoggedInError } from './client.js'
 import { findChecklistOfItem } from './checklist.js'
 import { toCommentText, toFormContent } from './content.js'
@@ -32,13 +33,26 @@ export async function listComments(taskId: string): Promise<Raw[]> {
   return [...seen.values()].sort((a, b) => Number(a.since) - Number(b.since))
 }
 
-export async function addComment(taskId: string, text: string): Promise<Raw> {
+export async function addComment(
+  taskId: string,
+  text: string,
+  attachmentPaths: string[] = []
+): Promise<Raw> {
+  const comment = toCommentText(text)
+  if (!comment && !attachmentPaths.length)
+    throw new Error('Bình luận cần có nội dung hoặc ít nhất một tệp đính kèm.')
+  const files = await loadAttachments(attachmentPaths)
   const { task } = await getTask(taskId)
-  const res = await basePost('api/comment/post', {
-    hid: task.hid as string,
-    token: task.token as string,
-    comment: toCommentText(text)
-  })
+  const res = await basePost(
+    'api/comment/post',
+    {
+      hid: task.hid as string,
+      token: task.token as string,
+      comment,
+      content: comment
+    },
+    files
+  )
   return asObj(res.comment)
 }
 

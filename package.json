@@ -1,6 +1,6 @@
 {
   "name": "base-wework-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server cho Base Wework: đăng nhập bằng tài khoản Base của từng người, CRUD task",
   "type": "module",
   "bin": {

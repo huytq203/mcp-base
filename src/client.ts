@@ -1,5 +1,10 @@
+import { setDefaultResultOrder } from 'node:dns'
+import type { Attachment } from './attachments.js'
 import { AJAX_URL } from './paths.js'
 import { loadSession, type BaseSession } from './session.js'
+
+// Base có bản ghi IPv6 nhưng nhiều mạng không đi được IPv6: fetch treo 10 giây rồi báo "fetch failed".
+setDefaultResultOrder('ipv4first')
 
 export class NotLoggedInError extends Error {
   constructor(
@@ -37,8 +42,13 @@ function isAuthFailure(res: ApiResponse): boolean {
   return AUTH_MARKERS.some((m) => text.includes(m))
 }
 
-function toBody(session: BaseSession, params: Params): URLSearchParams {
-  const body = new URLSearchParams()
+type SessionKeys = Pick<BaseSession, 'code' | 'sessionid' | 'otp'>
+
+function fill<T extends URLSearchParams | FormData>(
+  body: T,
+  session: SessionKeys,
+  params: Params
+): T {
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null) continue
     body.set(
@@ -52,20 +62,37 @@ function toBody(session: BaseSession, params: Params): URLSearchParams {
   return body
 }
 
-/** Gọi API nội bộ của web Wework (`POST /ajax/<endpoint>`), xác thực bằng phiên của người dùng. */
+/** Form có tệp như web gửi: tệp ở `file-0`, `file-1`…, `dnd` là số tệp. */
+export function toMultipart(
+  session: SessionKeys,
+  params: Params,
+  files: Attachment[]
+): FormData {
+  const form = fill(new FormData(), session, params)
+  files.forEach((f, i) =>
+    form.set(`file-${i}`, new Blob([new Uint8Array(f.data)]), f.filename)
+  )
+  form.set('dnd', String(files.length))
+  return form
+}
+
+/**
+ * Gọi API nội bộ của web Wework (`POST /ajax/<endpoint>`), xác thực bằng phiên của người dùng.
+ * Có `files` thì gửi multipart như form đính tệp của web.
+ */
 export async function basePost(
   endpoint: string,
-  params: Params = {}
+  params: Params = {},
+  files: Attachment[] = []
 ): Promise<ApiResponse> {
   const session = await loadSession()
   if (!session) throw new NotLoggedInError()
 
   const res = await fetch(`${AJAX_URL}/${endpoint}`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-    },
-    body: toBody(session, params),
+    body: files.length
+      ? toMultipart(session, params, files)
+      : fill(new URLSearchParams(), session, params),
     redirect: 'manual'
   })
   if (res.status >= 300 && res.status < 400) throw new NotLoggedInError()

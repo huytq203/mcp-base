@@ -75,7 +75,7 @@ Claude Desktop: thêm vào `claude_desktop_config.json`
 | `base_delete_task`         | Xoá task (không hoàn tác được)                                      |
 | `base_update_task_result`  | Ghi ô "Kết quả công việc"                                           |
 | `base_list_comments`       | Bình luận của task                                                  |
-| `base_add_comment`         | Thêm bình luận                                                      |
+| `base_add_comment`         | Thêm bình luận, đính kèm tối đa 5 tệp hoặc ảnh                      |
 | `base_edit_comment`        | Sửa bình luận                                                       |
 | `base_delete_comment`      | Xoá bình luận (không hoàn tác được)                                 |
 | `base_add_followers`       | Thêm người theo dõi theo username                                   |
@@ -129,6 +129,11 @@ Ghi chú API đã dò được:
   (`starttime-date`, `starttime-time`) và `key=starttime.remove`. Khoá lạ vẫn
   trả `code=1` mà không đổi gì, nên phải đọc lại task để chắc.
 - Kết quả: `api/task/update.result` với `id`, `hid`, `token`, `content`.
+- Đính tệp vào bình luận: gửi `api/comment/post` dạng multipart, tệp ở `file-0`,
+  `file-1`… kèm `dnd` là số tệp (tối đa 5 tệp, 50 MB mỗi tệp).
+- Node phải ưu tiên IPv4 (`dns.setDefaultResultOrder('ipv4first')`): Base có bản
+  ghi IPv6, mạng không đi được IPv6 thì fetch treo 10 giây rồi báo
+  `fetch failed`.
 - Bình luận: `api/comment/load|post|edit|remove`, xác thực bằng `hid` + `token`
   (của task khi tải và gửi, của bình luận khi sửa và xoá).
 - Người theo dõi: `api/task/add.multi.followers` (`name="@a @b"`, `flag=1`); tự

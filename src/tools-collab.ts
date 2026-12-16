@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
+import { MAX_FILES } from './attachments.js'
 import * as collab from './collab.js'
 import {
   summarizeChecklists,
@@ -49,16 +50,28 @@ export function registerCollabTools(server: McpServer): void {
     {
       title: 'Thêm bình luận',
       description:
-        'Gửi bình luận vào task. Người trong task sẽ nhận thông báo, nên chỉ gửi khi người dùng đã duyệt nội dung.',
+        'Gửi bình luận vào task, có thể đính kèm tệp hoặc ảnh từ máy (ảnh hiện ngay trong bình luận). Người trong task sẽ nhận thông báo, nên chỉ gửi khi người dùng đã duyệt nội dung.',
       inputSchema: {
         task_id: taskId,
-        content: z.string().min(1).describe('Nội dung, văn bản thuần')
+        content: z
+          .string()
+          .default('')
+          .describe('Nội dung, văn bản thuần; được để trống khi có tệp'),
+        attachments: z
+          .array(z.string().min(1))
+          .max(MAX_FILES)
+          .default([])
+          .describe(
+            `Đường dẫn tuyệt đối tới tệp trên máy chạy MCP, tối đa ${MAX_FILES} tệp, mỗi tệp tối đa 50 MB`
+          )
       },
       annotations: WRITE
     },
-    safe(async ({ task_id, content }) =>
+    safe(async ({ task_id, content, attachments }) =>
       ok({
-        added: summarizeComment(await collab.addComment(task_id, content))
+        added: summarizeComment(
+          await collab.addComment(task_id, content, attachments)
+        )
       })
     )
   )
