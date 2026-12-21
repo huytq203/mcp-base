@@ -60,30 +60,30 @@ Claude Desktop: thêm vào `claude_desktop_config.json`
 
 ## Tool
 
-| Tool                       | Việc                                                                |
-| -------------------------- | ------------------------------------------------------------------- |
-| `base_login`               | Mở Chrome để đăng nhập (hoặc đăng nhập lại khi hết phiên)           |
-| `base_logout`              | Xoá phiên trên máy; `forget_browser` xoá luôn cookie                |
-| `base_whoami`              | Tài khoản đang dùng, kiểm tra phiên còn sống                        |
-| `base_list_projects`       | Dự án mình tham gia, kèm ID và nhóm công việc                       |
-| `base_list_my_tasks`       | Việc của tôi theo vai trò, lọc theo nhóm thời hạn (`due`)           |
-| `base_list_project_tasks`  | Task của dự án, lọc theo nhóm, người thực hiện, từ khoá             |
-| `base_get_task`            | Chi tiết task: mô tả, kết quả, checklist, subtask                   |
-| `base_create_task`         | Tạo task hoặc subtask, giao người, đặt thời hạn                     |
-| `base_update_task`         | Sửa tên, mô tả, người làm, nhóm, khẩn cấp, quan trọng, bắt đầu, hạn |
-| `base_set_task_status`     | Đánh dấu xong hoặc mở lại                                           |
-| `base_delete_task`         | Xoá task (không hoàn tác được)                                      |
-| `base_update_task_result`  | Ghi ô "Kết quả công việc"                                           |
-| `base_list_comments`       | Bình luận của task                                                  |
-| `base_add_comment`         | Thêm bình luận, đính kèm tối đa 5 tệp hoặc ảnh                      |
-| `base_edit_comment`        | Sửa bình luận                                                       |
-| `base_delete_comment`      | Xoá bình luận (không hoàn tác được)                                 |
-| `base_add_followers`       | Thêm người theo dõi theo username                                   |
-| `base_follow_task`         | Mình theo dõi hoặc bỏ theo dõi task                                 |
-| `base_add_checklist`       | Tạo checklist, kèm các mục                                          |
-| `base_add_checklist_items` | Thêm mục vào checklist có sẵn                                       |
-| `base_set_checklist_item`  | Tick hoặc bỏ tick một mục                                           |
-| `base_delete_checklist`    | Xoá một mục hoặc cả checklist                                       |
+| Tool                       | Việc                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `base_login`               | Mở Chrome để đăng nhập (hoặc đăng nhập lại khi hết phiên)                                           |
+| `base_logout`              | Xoá phiên trên máy; `forget_browser` xoá luôn cookie                                                |
+| `base_whoami`              | Tài khoản đang dùng, kiểm tra phiên còn sống                                                        |
+| `base_list_projects`       | Dự án mình tham gia, kèm ID và nhóm công việc                                                       |
+| `base_list_my_tasks`       | Việc của tôi theo vai trò, lọc theo thời hạn (`due`) và trạng thái (`status`: todo / review / done) |
+| `base_list_project_tasks`  | Task của dự án, lọc theo nhóm, người thực hiện, từ khoá, trạng thái (`status`)                      |
+| `base_get_task`            | Chi tiết task: mô tả, kết quả, checklist, subtask                                                   |
+| `base_create_task`         | Tạo task hoặc subtask, giao người, đặt thời hạn                                                     |
+| `base_update_task`         | Sửa tên, mô tả, người làm, nhóm, khẩn cấp, quan trọng, bắt đầu, hạn                                 |
+| `base_set_task_status`     | Đánh dấu xong hoặc mở lại                                                                           |
+| `base_delete_task`         | Xoá task (không hoàn tác được)                                                                      |
+| `base_update_task_result`  | Ghi ô "Kết quả công việc"                                                                           |
+| `base_list_comments`       | Bình luận của task                                                                                  |
+| `base_add_comment`         | Thêm bình luận, đính kèm tối đa 5 tệp hoặc ảnh                                                      |
+| `base_edit_comment`        | Sửa bình luận                                                                                       |
+| `base_delete_comment`      | Xoá bình luận (không hoàn tác được)                                                                 |
+| `base_add_followers`       | Thêm người theo dõi theo username                                                                   |
+| `base_follow_task`         | Mình theo dõi hoặc bỏ theo dõi task                                                                 |
+| `base_add_checklist`       | Tạo checklist, kèm các mục                                                                          |
+| `base_add_checklist_items` | Thêm mục vào checklist có sẵn                                                                       |
+| `base_set_checklist_item`  | Tick hoặc bỏ tick một mục                                                                           |
+| `base_delete_checklist`    | Xoá một mục hoặc cả checklist                                                                       |
 
 Thời hạn và thời gian bắt đầu nhập theo giờ Việt Nam: `dd/MM/yyyy` hoặc
 `dd/MM/yyyy HH:mm`. Thiếu giờ thì thời hạn lấy 23:59, thời gian bắt đầu lấy

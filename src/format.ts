@@ -33,15 +33,35 @@ export function taskUrl(id: unknown): string {
   return `${WEWORK_ORIGIN}/mytasks?task=${str(id)}`
 }
 
+export type TaskStatus = 'todo' | 'review' | 'done'
+
+/** Base đánh dấu task "Chờ đánh giá" bằng review = 1, độc lập với status. */
+function taskStatus(raw: Raw): TaskStatus {
+  if (num(raw.completed_time) > 0 || str(raw.status) === '1') return 'done'
+  return str(raw.review) === '1' ? 'review' : 'todo'
+}
+
+/** Có lọc status thì theo đúng danh sách; không lọc thì ẩn task xong trừ khi include_done. */
+export function matchStatus(
+  status: TaskStatus,
+  wanted: TaskStatus[] | undefined,
+  includeDone: boolean
+): boolean {
+  if (wanted?.length) return wanted.includes(status)
+  return includeDone || status !== 'done'
+}
+
 /** Bản tóm tắt gọn của một task để trả cho model (bỏ token, hid, acl…). */
 export function summarizeTask(raw: Raw) {
   const ns = obj(raw.ns)
   const tasklist = obj(raw.tasklist)
+  const status = taskStatus(raw)
   return {
     id: str(raw.id),
     name: str(raw.name),
     type: str(raw.metatype) || 'task',
-    done: num(raw.completed_time) > 0 || str(raw.status) === '1',
+    done: status === 'done',
+    status,
     project: { id: str(raw.project_id || ns.id), name: str(ns.name) },
     tasklist: {
       id: str(raw.tasklist_id || tasklist.id),

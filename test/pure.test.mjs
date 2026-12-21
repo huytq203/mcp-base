@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { toFormContent } from '../dist/content.js'
 import { parseDeadline } from '../dist/deadline.js'
-import { formatTime, summarizeTask } from '../dist/format.js'
+import { formatTime, matchStatus, summarizeTask } from '../dist/format.js'
 
 test('parseDeadline nhận dd/MM/yyyy, mặc định 23:59', () => {
   assert.deepEqual(parseDeadline('5/1/2027'), {
@@ -60,4 +60,32 @@ test('summarizeTask: trạng thái xong và nhóm chưa phân loại', () => {
   assert.equal(t.done, true)
   assert.equal(t.tasklist.name, 'Chưa phân loại')
   assert.equal(t.deadline, null)
+})
+
+test('summarizeTask: phân loại todo / review / done theo trường review', () => {
+  assert.equal(
+    summarizeTask({ id: '1', status: '0', review: '0' }).status,
+    'todo'
+  )
+  assert.equal(
+    summarizeTask({ id: '1', status: '0', review: '1' }).status,
+    'review'
+  )
+  assert.equal(
+    summarizeTask({ id: '1', status: '1', review: '1' }).status,
+    'done'
+  )
+  assert.equal(
+    summarizeTask({ id: '1', completed_time: 1797324332 }).status,
+    'done'
+  )
+})
+
+test('matchStatus: lọc theo danh sách, mặc định ẩn task xong', () => {
+  assert.equal(matchStatus('review', ['todo'], false), false)
+  assert.equal(matchStatus('todo', ['todo'], false), true)
+  assert.equal(matchStatus('done', ['done'], false), true)
+  assert.equal(matchStatus('done', undefined, false), false)
+  assert.equal(matchStatus('done', undefined, true), true)
+  assert.equal(matchStatus('review', [], false), true)
 })

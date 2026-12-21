@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   detailTask,
   dueBucket,
+  matchStatus,
   summarizeProject,
   summarizeTask
 } from './format.js'
@@ -64,16 +65,22 @@ export function registerTools(server: McpServer): void {
           .describe(
             'Lọc theo nhóm thời hạn như web: overdue (trước hôm nay), today, tomorrow, next_7_days, later, none (không thời hạn)'
           ),
+        status: z
+          .array(z.enum(['todo', 'review', 'done']))
+          .optional()
+          .describe(
+            'Lọc theo trạng thái: todo (cần làm/đang làm), review (chờ đánh giá), done (đã xong). Có done thì không cần include_done.'
+          ),
         include_done: z.boolean().default(false),
         limit: z.number().int().min(1).max(200).default(50)
       },
       annotations: READ
     },
-    safe(async ({ role, due, include_done, limit }) => {
+    safe(async ({ role, due, status, include_done, limit }) => {
       const now = Math.floor(Date.now() / 1000)
       const tasks = (await wework.listMyTasks(role))
         .map((raw) => ({ ...summarizeTask(raw), due: dueBucket(raw, now) }))
-        .filter((t) => include_done || !t.done)
+        .filter((t) => matchStatus(t.status, status, include_done))
         .filter((t) => !due?.length || due.includes(t.due))
       return ok({ count: tasks.length, tasks: tasks.slice(0, limit) })
     })
@@ -96,6 +103,12 @@ export function registerTools(server: McpServer): void {
           .string()
           .optional()
           .describe('Lọc theo tên task (không phân biệt hoa thường)'),
+        status: z
+          .array(z.enum(['todo', 'review', 'done']))
+          .optional()
+          .describe(
+            'Lọc theo trạng thái: todo (cần làm/đang làm), review (chờ đánh giá), done (đã xong). Có done thì không cần include_done.'
+          ),
         include_done: z.boolean().default(false),
         page: z
           .number()
@@ -115,7 +128,7 @@ export function registerTools(server: McpServer): void {
       const kw = a.keyword?.toLowerCase()
       const filtered = tasks
         .map(summarizeTask)
-        .filter((t) => a.include_done || !t.done)
+        .filter((t) => matchStatus(t.status, a.status, a.include_done))
         .filter((t) => !a.tasklist_id || t.tasklist.id === a.tasklist_id)
         .filter(
           (t) =>
